@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/helpers.php';
+include 'header.php';
 
 $error = '';
 $success = '';
@@ -49,52 +50,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Exam System - Register</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="style-all.css">
-</head>
-<body>
-  <div class="card">
-    <h1>Create Account</h1>
-    <p class="subtitle">Student Registration</p>
+<div class="card">
+    <h2>Create Account</h2>
+    <p>Student Registration</p>
 
     <?php if(!empty($error)): ?>
-      <p style="color:#f87171"><?= h($error) ?></p>
+      <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
     <?php if(!empty($success)): ?>
-      <p style="color:#4ade80"><?= h($success) ?></p>
+      <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
     <?php endif; ?>
 
    <form method="post">
-  <label>Username</label>
-  <input name="username" placeholder="Enter a username" required>
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input id="username" name="username" placeholder="Enter a username" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" placeholder="Create a password" required>
+        </div>
+        <div class="form-group">
+            <label for="name">First Name</label>
+            <input id="name" name="name" placeholder="Your first name" required>
+        </div>
+        <div class="form-group">
+            <label for="last_name">Last Name</label>
+            <input id="last_name" name="last_name" placeholder="Your last name" required>
+        </div>
+        <div class="form-group">
+            <label for="course">Course</label>
+            <input id="course" name="course" placeholder="e.g. BSIT" required>
+        </div>
+        <div class="form-group">
+            <label for="year_section">Year & Section</label>
+            <input id="year_section" name="year_section" placeholder="e.g. 3A" required>
+        </div>
+        <button type="submit" class="btn">Create Account</button>
+    </form>
 
-  <label>Password</label>
-  <input type="password" name="password" placeholder="Create a password" required>
 
-  <label>First Name</label>
-  <input name="first_name" placeholder="Your first name" required>
+    <p>Already have an account? <a href="login.php">Login</a></p>
+</div>
 
-  <label>Last Name</label>
-  <input name="last_name" placeholder="Your last name" required>
-
-  <label>Course</label>
-  <input name="course" placeholder="e.g. BSIT" required>
-
-  <label>Year & Section</label>
-  <input name="year_section" placeholder="e.g. 3A" required>
-
-  <button type="submit">Create Account</button>
-</form>
-
-
-    <div class="alt-link">
-      Already have an account? <a href="login.php">Login</a>
-    </div>
-  </div>
-</body>
-</html>
+<?php include 'footer.php'; ?>

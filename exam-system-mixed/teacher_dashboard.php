@@ -2,6 +2,7 @@
 session_start();
 require_once 'helpers.php';
 include 'db.php';
+include 'header.php';
 
 // Check if teacher is logged in
 if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'teacher') {
@@ -73,162 +74,131 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['file']['name'])) {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Teacher Dashboard</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="style-all.css">
-</head>
-<body class="p-4">
-<h3 class="mb-3 d-flex justify-content-between align-items-center">
-  Teacher Dashboard
-  <a href="login.php?logout=1" class="btn btn-danger btn-sm">Logout</a>
-</h3>
 
-  <?php if ($message): ?>
-    <div class="alert alert-info"><?php echo $message; ?></div>
-  <?php endif; ?>
+<div class="card">
+    <h2>Teacher Dashboard</h2>
 
-  <!-- ✅ Nav Tabs -->
-  <ul class="nav nav-tabs" id="teacherTabs" role="tablist">
-    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#add">Add Questions</a></li>
-    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#upload">Upload CSV</a></li>
-    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#view">View Results</a></li>
-  </ul>
+    <?php if ($message): ?>
+        <div class="alert alert-info"><?php echo $message; ?></div>
+    <?php endif; ?>
 
-  <!-- ✅ Tab Content -->
-  <div class="tab-content mt-3">
-    <!-- Add Questions -->
-    <div class="tab-pane fade show active" id="add">
-      <h4>Add Questions</h4>
-      <form method="POST" enctype="multipart/form-data">
-        <div class="mb-3">
-          <label for="exam_id" class="form-label">Select Exam:</label>
-          <select name="exam_id" id="exam_id" class="form-select" required>
-            <?php
-            $exams = $conn->query("SELECT id, title FROM exams ORDER BY created_at DESC");
-            while ($exam = $exams->fetch_assoc()):
-            ?>
-              <option value="<?php echo $exam['id']; ?>"><?php echo htmlspecialchars($exam['title']); ?></option>
-            <?php endwhile; ?>
-          </select>
-        </div>
-
-        <div class="mb-3"><label>Question</label><input type="text" name="question" class="form-control" required></div>
-        <div class="mb-3"><label>Option A</label><input type="text" name="option_a" class="form-control" required></div>
-        <div class="mb-3"><label>Option B</label><input type="text" name="option_b" class="form-control" required></div>
-        <div class="mb-3"><label>Option C</label><input type="text" name="option_c" class="form-control" required></div>
-        <div class="mb-3"><label>Option D</label><input type="text" name="option_d" class="form-control" required></div>
-        <div class="mb-3"><label>Correct Answer (A/B/C/D)</label><input type="text" name="correct_answer" class="form-control" required></div>
-        <button type="submit" class="btn btn-primary">Add Question</button>
-      </form>
+    <div class="tab-container">
+        <button class="tab active" data-tab-target="add-question">Add Questions</button>
+        <button class="tab" data-tab-target="upload-csv">Upload CSV</button>
+        <button class="tab" data-tab-target="view-results">View Results</button>
     </div>
 
-    <!-- Upload CSV -->
-    <div class="tab-pane fade" id="upload" role="tabpanel" aria-labelledby="upload-tab">
-  <h4>Upload Questions</h4>
-  <form action="upload_exam.php" method="POST" enctype="multipart/form-data">
-    <div class="mb-3">
-      <label for="exam_id" class="form-label">Select Exam:</label>
-      <select class="form-select" id="exam_id" name="exam_id" required>
-        <option value="">-- Choose Exam --</option>
+    <!-- Add Questions Tab -->
+    <div id="add-question" class="tab-content active">
+        <h3>Add Question</h3>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="exam_id">Select Exam:</label>
+                <select name="exam_id" id="exam_id" required>
+                    <?php
+                    $exams = $conn->query("SELECT id, title FROM exams ORDER BY created_at DESC");
+                    while ($exam = $exams->fetch_assoc()):
+                    ?>
+                    <option value="<?php echo $exam['id']; ?>"><?php echo htmlspecialchars($exam['title']); ?></option>
+                    <?php endwhile; ?>
+                </select>
+            </div>
+
+            <div class="form-group"><label>Question</label><input type="text" name="question" required></div>
+            <div class="form-group"><label>Option A</label><input type="text" name="option_a" required></div>
+            <div class="form-group"><label>Option B</label><input type="text" name="option_b" required></div>
+            <div class="form-group"><label>Option C</label><input type="text" name="option_c" required></div>
+            <div class="form-group"><label>Option D</label><input type="text" name="option_d" required></div>
+            <div class="form-group"><label>Correct Answer (A/B/C/D)</label><input type="text" name="correct_answer" required></div>
+            <button type="submit" class="btn">Add Question</button>
+        </form>
+    </div>
+
+    <!-- Upload CSV Tab -->
+    <div id="upload-csv" class="tab-content">
+        <h3>Upload Questions</h3>
+        <form action="upload_exam.php" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="exam_id_upload">Select Exam:</label>
+                <select id="exam_id_upload" name="exam_id" required>
+                    <option value="">-- Choose Exam --</option>
+                    <?php
+                    $examRes = $conn->query("SELECT id, title FROM exams ORDER BY created_at DESC");
+                    while ($exam = $examRes->fetch_assoc()) {
+                        echo '<option value="'.$exam['id'].'">'.htmlspecialchars($exam['title']).'</option>';
+                    }
+                    ?>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="file">Select File (CSV):</label>
+                <input type="file" id="file" name="file" accept=".csv" required>
+            </div>
+
+            <button type="submit" class="btn">Upload</button>
+        </form>
+    </div>
+
+    <!-- View Results Tab -->
+    <div id="view-results" class="tab-content">
+        <h3>Student Results</h3>
         <?php
-        $examRes = $conn->query("SELECT id, title FROM exams ORDER BY created_at DESC");
-        while ($exam = $examRes->fetch_assoc()) {
-            echo '<option value="'.$exam['id'].'">'.htmlspecialchars($exam['title']).'</option>';
-        }
+        $results = $conn->query("
+            SELECT a.id AS attempt_id,
+                   s.name AS student_name,
+                   e.title AS exam_title,
+                   a.score,
+                   a.max_score,
+                   a.percentage,
+                   a.submitted_at
+            FROM attempts a
+            JOIN users s ON a.student_id = s.id
+            JOIN exams e ON a.exam_id = e.id
+            ORDER BY a.submitted_at DESC
+        ");
         ?>
-      </select>
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Exam</th>
+                    <th>Score</th>
+                    <th>Rating</th>
+                    <th>Date Taken</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if ($results && $results->num_rows > 0): ?>
+                <?php while ($r = $results->fetch_assoc()): ?>
+                    <?php
+                    $score = (int)$r['score'];
+                    $max   = (int)$r['max_score'];
+                    $transmuted = transmute($score);
+                    ?>
+                    <tr>
+                        <td><?= htmlspecialchars($r['student_name']) ?></td>
+                        <td><?= htmlspecialchars($r['exam_title']) ?></td>
+                        <td><?= $score ?>/<?= $max ?></td>
+                        <td><?= number_format($transmuted, 2) ?></td>
+                        <td>
+                            <?php
+                            if ($r['submitted_at']) {
+                                $date = new DateTime($r['submitted_at']);
+                                echo $date->format('F j, Y H:i');
+                            } else {
+                                echo 'N/A';
+                            }
+                            ?>
+                        </td>
+                    </tr>
+                <?php endwhile; ?>
+                <?php else: ?>
+                <tr><td colspan="5">No exam results yet.</td></tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
     </div>
-
-    <div class="mb-3">
-      <label for="file" class="form-label">Select File (CSV):</label>
-      <input type="file" class="form-control" id="file" name="file" accept=".csv" required>
-    </div>
-
-    <button type="submit" class="btn btn-success">Upload</button>
-  </form>
 </div>
 
-
-    <!-- View Results -->
-    <div class="tab-pane fade" id="view">
-      <?php
-$results = $conn->query("
-    SELECT a.id AS attempt_id,
-           s.name AS student_name,
-           e.title AS exam_title,
-           a.score,
-           a.max_score,
-           a.percentage,
-           a.submitted_at
-    FROM attempts a
-    JOIN users s ON a.student_id = s.id
-    JOIN exams e ON a.exam_id = e.id
-    ORDER BY a.submitted_at DESC
-"); 
-?>
-<table class="table table-bordered">
-  <thead>
-    <tr>
-      <th>Student</th>
-      <th>Exam</th>
-      <th>Score</th>
-      <th>Rating</th>
-      <th>Date Taken</th>
-    </tr>
-  </thead>
-  <tbody>
-    <?php if ($results && $results->num_rows > 0): ?>
-      <?php while ($r = $results->fetch_assoc()): ?>
-        <?php
-                    $score = (int)$r['score'];
-          $max   = (int)$r['max_score'];
-
-          // ✅ Use helper transmutation
-          $transmuted = transmute($score);
-
-          // ✅ Rating based on transmuted grade
-          if ($transmuted >= 90) {
-              $rating = "Excellent";
-          } elseif ($transmuted >= 80) {
-              $rating = "Good";
-          } elseif ($transmuted >= 75) {
-              $rating = "Fair";
-          } else {
-              $rating = "Needs Improvement";
-          }
-
-        ?>
-        <tr>
-  <td><?= htmlspecialchars($r['student_name']) ?></td>
-  <td><?= htmlspecialchars($r['exam_title']) ?></td>
-  <td><?= $score ?>/<?= $max ?></td>
-  <td><?= number_format($transmuted, 2) ?></td>
-  <td>
-    <?php
-      if ($r['submitted_at']) {
-          $date = new DateTime($r['submitted_at']);
-          echo $date->format('F j, Y H:i');
-      } else {
-          echo 'N/A';
-      }
-    ?>
-  </td>
-</tr>
-
-      <?php endwhile; ?>
-    <?php else: ?>
-      <tr><td colspan="6">No exam results yet.</td></tr>
-    <?php endif; ?>
-  </tbody>
-</table>
-
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<?php include 'footer.php'; ?>
