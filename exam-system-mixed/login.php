@@ -1,38 +1,30 @@
-<?php require_once __DIR__ . '/auth.php'; ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Exam System - Login</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="card">
-    <h1>Welcome Back</h1>
-    <p class="subtitle">Sign in to continue</p>
+<?php
+require_once __DIR__ . '/auth.php';
+include 'header.php';
+?>
+
+<div class="card">
+    <h2>Welcome Back</h2>
+    <p>Sign in to continue</p>
 
     <?php if(!empty($error)): ?>
-      <p style="color:#f87171"><?= h($error) ?></p>
+      <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
     <form method="post">
-      <input type="hidden" name="action" value="login">
-
-      <label>Username</label>
-      <input name="username" placeholder="Enter your username" required>
-
-      <label>Password</label>
-      <input type="password" name="password" placeholder="Enter your password" required>
-
-      <button type="submit">Login</button>
+        <input type="hidden" name="action" value="login">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" placeholder="Enter your username" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn">Login</button>
     </form>
 
-    <div class="alt-link">
-      Don’t have an account? <a href="register.php">Create a new account</a>
-    </div>
+    <p>Don’t have an account? <a href="register.php">Create a new account</a></p>
+</div>
 
-    <p class="alt-link" style="margin-top:8px">
-    </p>
-  </div>
-</body>
-</html>
+<?php include 'footer.php'; ?>

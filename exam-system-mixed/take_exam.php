@@ -4,6 +4,7 @@ ini_set('display_errors', 1);
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/helpers.php';
+include 'header.php';
 
 require_login();
 require_role('student');
@@ -46,8 +47,6 @@ $qstmt->bind_param("i", $exam_id);
 $qstmt->execute();
 $questions = $qstmt->get_result();
 
-// ✅ Save these question IDs into session so submit_exam.php knows what to grade
-// ✅ Save these question IDs into session so submit_exam.php knows what to grade
 $question_ids = [];
 $fetched_questions = [];
 while ($q = $questions->fetch_assoc()) {
@@ -56,7 +55,6 @@ while ($q = $questions->fetch_assoc()) {
 }
 $_SESSION['exam_questions'][$exam_id] = $question_ids;
 
-// 🔥 FIX: also insert attempt now (if not exists yet)
 $selected_json = json_encode($question_ids);
 
 $stmtAttempt = $conn->prepare("
@@ -70,31 +68,18 @@ $stmtAttempt->close();
 
 $_SESSION['exam_questions'][$exam_id] = $question_ids;
 ?>
-<!DOCTYPE html>
-<html>
-<head>
-    <title><?php echo htmlspecialchars($exam['title']); ?></title>
-    
-  <link rel="stylesheet" href="style-all.css">
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        h2 { margin-bottom: 10px; }
-        .question { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; }
-        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 5px; }
-        button:hover { background: #45a049; cursor: pointer; }
-    </style>
-</head>
-<body>
+
+<div class="card">
     <h2><?php echo htmlspecialchars($exam['title']); ?></h2>
     <p><?php echo htmlspecialchars($exam['description']); ?></p>
 
     <form action="submit_exam.php" method="POST">
         <input type="hidden" name="exam_id" value="<?php echo $exam_id; ?>">
 
-        <?php 
+        <?php
         $qnum = 1;
         foreach ($fetched_questions as $q): ?>
-            <div class="question">
+            <div class="form-group">
                 <p><strong><?php echo $qnum++ . ". " . htmlspecialchars($q['question']); ?></strong></p>
 
                 <?php if ($q['type'] === 'mcq'): ?>
@@ -108,29 +93,23 @@ $_SESSION['exam_questions'][$exam_id] = $question_ids;
             </div>
         <?php endforeach; ?>
 
-        <button type="submit">Submit Exam</button>
+        <button type="submit" class="btn">Submit Exam</button>
     </form>
-    <script>
+</div>
+<script>
 document.addEventListener("keydown", function (event) {
-    // Block F5 (116) and Ctrl+R
     if (event.keyCode === 116 || (event.ctrlKey && event.key.toLowerCase() === "r")) {
         event.preventDefault();
         alert("Page refresh is disabled during the exam.");
     }
 });
-</script>
-<script>
 document.addEventListener("contextmenu", function (event) {
     event.preventDefault();
     alert("Right click is disabled.");
 });
-</script>
-<script>
-// ⚠️ Warn if the student tries to refresh, close, or navigate away
 window.onbeforeunload = function() {
     return "Are you sure you want to refresh or leave? Your exam progress may be lost.";
 };
 </script>
 
-</body>
-</html>
+<?php include 'footer.php'; ?>
